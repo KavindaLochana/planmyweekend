@@ -11,8 +11,8 @@ class NetworkInfoImpl implements NetworkInfo {
   final Connectivity _connectivity;
   NetworkInfoImpl(this._connectivity);
 
-  static bool _hasNetwork(List<ConnectivityResult> r) =>
-      r.any((e) => e != ConnectivityResult.none);
+  static bool _hasNetwork(List<ConnectivityResult> result) =>
+      result.any((e) => e != ConnectivityResult.none);
 
   @override
   Future<bool> get isConnected async =>
