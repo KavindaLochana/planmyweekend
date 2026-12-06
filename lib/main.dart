@@ -1,7 +1,17 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:planmyweekend/feature/auth/presentation/pages/login_page.dart';
+import 'di_container.dart' as di;
 
-void main() {
+void main() async {
+  try {
+    await Firebase.initializeApp();
+  } catch (e) {
+    debugPrint('Firebase not initialised: $e');
+  }
+
+  await di.init();
+
   runApp(const MyApp());
 }
 
