@@ -27,7 +27,7 @@ class ActivityEntity extends Equatable {
     required this.createdBy,
     required this.createdAt,
     required this.updatedAt,
-    required this.isSynced,
+    this.isSynced = true,
   });
 
   bool get isSystem => createdBy == AppConstants.systemCreator;
