@@ -24,6 +24,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }) : super(const AuthInitial()) {
     on<AppStartedEvent>(_onAppStarted);
     on<LoginRequestedEvent>(_onLogin);
+    on<RegisterRequestedEvent>(_onRegister);
+    on<LogoutRequestedEvent>(_onLogout);
   }
 
   Future<void> _onAppStarted(
@@ -50,5 +52,32 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       (failure) => emit(AuthError(failure.message)),
       (user) => emit(Authenticated(user)),
     );
+  }
+
+  Future<void> _onRegister(
+    RegisterRequestedEvent event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(const AuthLoading());
+
+    final result = await registerUser(
+      RegisterParams(
+        name: event.name,
+        email: event.email,
+        password: event.password,
+      ),
+    );
+    result.fold(
+      (failure) => emit(AuthError(failure.message)),
+      (user) => emit(Authenticated(user)),
+    );
+  }
+
+  Future<void> _onLogout(
+    LogoutRequestedEvent event,
+    Emitter<AuthState> emit,
+  ) async {
+    await logoutUser(const NoParams());
+    emit(const Unauthenticated());
   }
 }
