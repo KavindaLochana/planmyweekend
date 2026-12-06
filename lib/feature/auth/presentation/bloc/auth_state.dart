@@ -23,3 +23,15 @@ class Authenticated extends AuthState {
   @override
   List<Object?> get props => [user];
 }
+
+class AuthLoading extends AuthState {
+  const AuthLoading();
+}
+
+class AuthError extends AuthState {
+  final String message;
+  const AuthError(this.message);
+
+  @override
+  List<Object?> get props => [message];
+}
