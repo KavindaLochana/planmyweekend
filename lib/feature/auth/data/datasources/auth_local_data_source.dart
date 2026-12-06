@@ -16,7 +16,7 @@ class AuthLocalDataSourceImpl implements AuthLocalDataSource {
   static const _sessionKey = 'session';
   static const _accountsKey = 'accounts';
 
-  static const demoEmail = 'demo@planmyweekend.lk';
+  static const demoEmail = 'demo@planmyweekend.com';
   static const demoPassword = 'Demo@123';
   static const _demoUser = UserModel(
     uid: 'demo_user',
