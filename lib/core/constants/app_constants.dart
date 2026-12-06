@@ -2,6 +2,7 @@ class AppConstants {
   AppConstants._();
 
   // Hive boxes
+  static const authBox = 'auth_box';
   static const activitiesBox = 'activities_box';
   static const plansBox = 'plans_box';
   static const favouritesBox = 'favourites_box';
