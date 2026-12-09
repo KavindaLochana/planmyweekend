@@ -1,17 +1,14 @@
-// placeholder - plan to replace later
-import 'package:dartz/dartz.dart' as drz;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
-import 'package:planmyweekend/core/error/failures.dart';
-import 'package:planmyweekend/core/usecases/usecase.dart';
-import 'package:planmyweekend/core/utils/currency_formatter.dart';
-import 'package:planmyweekend/di_container.dart';
-import 'package:planmyweekend/feature/activities/domain/entities/activity_list_result.dart';
-import 'package:planmyweekend/feature/activities/domain/usecases/get_activities.dart';
+import 'package:planmyweekend/core/constants/app_colors.dart';
+import 'package:planmyweekend/core/widgets/offline_sync_banner.dart';
+import 'package:planmyweekend/feature/activities/presentation/bloc/activity_bloc.dart';
+import 'package:planmyweekend/feature/activities/presentation/pages/activity_details_page.dart';
+import 'package:planmyweekend/feature/activities/presentation/widgets/activity_card.dart';
+import 'package:planmyweekend/feature/activities/presentation/widgets/category_chip_bar.dart';
+import 'package:planmyweekend/feature/activities/presentation/widgets/smart_filter_bottom_sheet.dart';
 import 'package:planmyweekend/feature/auth/presentation/bloc/auth_bloc.dart';
 
-// temp screen to check if the lgoic works
 class DiscoverPage extends StatefulWidget {
   const DiscoverPage({super.key});
 
@@ -20,75 +17,231 @@ class DiscoverPage extends StatefulWidget {
 }
 
 class _DiscoverPageState extends State<DiscoverPage> {
-  late Future<drz.Either<Failure, ActivityListResult>> _future;
-
-  String get _userId {
-    final s = context.read<AuthBloc>().state;
-    return s is Authenticated ? s.user.uid : '';
-  }
+  final _search = TextEditingController();
 
   @override
-  void initState() {
-    super.initState();
-    _future = sl<GetActivities>()(UserIdParams(_userId));
+  void dispose() {
+    _search.dispose();
+    super.dispose();
   }
 
-  void _reload() =>
-      setState(() => _future = sl<GetActivities>()(UserIdParams(_userId)));
+  void _addToPlanStub(BuildContext context) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text('Add to Plan will work once the planner is built.'),
+        ),
+      );
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Discover'),
-        actions: [
-          IconButton(icon: const Icon(Icons.refresh), onPressed: _reload),
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: () =>
-                context.read<AuthBloc>().add(const LogoutRequestedEvent()),
-          ),
-        ],
-      ),
-      body: FutureBuilder<drz.Either<Failure, ActivityListResult>>(
-        future: _future,
-        builder: (context, snap) {
-          if (snap.connectionState != ConnectionState.done) {
+    final auth = context.read<AuthBloc>().state;
+    final name = auth is Authenticated ? auth.user.name : '';
+    final userId = auth is Authenticated ? auth.user.uid : '';
+    final bloc = context.read<ActivityBloc>();
+
+    return SafeArea(
+      child: BlocBuilder<ActivityBloc, ActivityState>(
+        buildWhen: (prev, curr) =>
+            curr is ActivitiesLoaded ||
+            curr is ActivityLoading ||
+            curr is ActivityInitial ||
+            (curr is ActivityError && prev is! ActivitiesLoaded),
+        builder: (context, state) {
+          if (state is ActivityError) {
+            return Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(state.message),
+                  const SizedBox(height: 12),
+                  FilledButton(
+                    onPressed: () => bloc.add(LoadActivitiesEvent(userId)),
+                    child: const Text('Retry'),
+                  ),
+                ],
+              ),
+            );
+          }
+          if (state is! ActivitiesLoaded) {
             return const Center(child: CircularProgressIndicator());
           }
-          return snap.data!.fold(
-            (f) => Center(child: Text('Error: ${f.message}')),
-            (r) => Column(
-              children: [
-                Container(
+          // final s = state;
+
+          SearchAndFilterActivitiesEvent filter({
+            required String? query,
+            required String? category,
+            required double? budget,
+            required int? duration,
+          }) => SearchAndFilterActivitiesEvent(
+            query: query,
+            category: category,
+            maxBudgetLkr: budget,
+            maxDurationMinutes: duration,
+          );
+
+          return Column(
+            children: [
+              OfflineSyncBanner(isOffline: state.isOffline),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 8, 0),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('Good to see you'),
+                          Text(
+                            'Hi, $name',
+                            style: Theme.of(context).textTheme.titleLarge
+                                ?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Refresh',
+                      icon: const Icon(Icons.refresh),
+                      onPressed: () => bloc.add(LoadActivitiesEvent(userId)),
+                    ),
+                    IconButton(
+                      tooltip: 'Log out',
+                      icon: const Icon(Icons.logout),
+                      onPressed: () => context.read<AuthBloc>().add(
+                        const LogoutRequestedEvent(),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                child: Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.all(8),
-                  color: r.isOffline ? Colors.amber[200] : Colors.green[100],
-                  child: Text(
-                    r.isOffline
-                        ? 'OFFLINE - cached data (${r.activities.length})'
-                        : 'ONLINE - Firestore data (${r.activities.length})',
-                    textAlign: TextAlign.center,
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryDark,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: const Text(
+                    'This weekend: plan activities in the Plans tab to see your budget here.',
+                    style: TextStyle(color: Colors.white, fontSize: 13),
                   ),
                 ),
-                Expanded(
-                  child: ListView(
-                    children: [
-                      for (final a in r.activities)
-                        ListTile(
-                          title: Text(a.title),
-                          subtitle: Text(
-                            '${a.category} · ${a.durationMinutes} min',
-                          ),
-                          trailing: Text(
-                            CurrencyFormatter.format(a.estimatedCostLkr),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _search,
+                        decoration: const InputDecoration(
+                          hintText: 'Search activities',
+                          prefixIcon: Icon(Icons.search),
+                          isDense: true,
+                        ),
+                        onChanged: (v) => bloc.add(
+                          filter(
+                            query: v,
+                            category: state.category,
+                            budget: state.maxBudgetLkr,
+                            duration: state.maxDurationMinutes,
                           ),
                         ),
-                    ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.accentDark,
+                        minimumSize: const Size(0, 48),
+                      ),
+                      icon: const Icon(Icons.tune, size: 18),
+                      label: const Text(
+                        'Smart',
+                        style: TextStyle(fontSize: 13),
+                      ),
+                      onPressed: () async {
+                        final r = await SmartFilterBottomSheet.show(
+                          context,
+                          SmartFilter(
+                            category: state.category,
+                            maxBudgetLkr: state.maxBudgetLkr,
+                            maxDurationMinutes: state.maxDurationMinutes,
+                          ),
+                        );
+                        if (r == null) return;
+                        bloc.add(
+                          filter(
+                            query: state.query,
+                            category: r.category,
+                            budget: r.maxBudgetLkr,
+                            duration: r.maxDurationMinutes,
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              CategoryChipBar(
+                selected: state.category ?? 'All',
+                onSelected: (c) => bloc.add(
+                  filter(
+                    query: state.query,
+                    category: c == 'All' ? null : c,
+                    budget: state.maxBudgetLkr,
+                    duration: state.maxDurationMinutes,
                   ),
                 ),
-              ],
-            ),
+              ),
+              Expanded(
+                child: state.filteredActivities.isEmpty
+                    ? Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text('No activities match your filters'),
+                            TextButton(
+                              onPressed: () {
+                                _search.clear();
+                                bloc.add(
+                                  const SearchAndFilterActivitiesEvent(),
+                                );
+                              },
+                              child: const Text('Clear filters'),
+                            ),
+                          ],
+                        ),
+                      )
+                    : ListView.separated(
+                        padding: const EdgeInsets.all(16),
+                        itemCount: state.filteredActivities.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 12),
+                        itemBuilder: (context, i) {
+                          final a = state.filteredActivities[i];
+                          return ActivityCard(
+                            activity: a,
+                            isFavourite: state.favouriteIds.contains(a.id),
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    ActivityDetailsPage(activity: a),
+                              ),
+                            ),
+                            onFavouriteTap: () =>
+                                bloc.add(ToggleFavouriteActivityEvent(a.id)),
+                            onAddToPlan: () => _addToPlanStub(context),
+                          );
+                        },
+                      ),
+              ),
+            ],
           );
         },
       ),

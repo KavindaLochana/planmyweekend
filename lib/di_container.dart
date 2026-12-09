@@ -16,6 +16,7 @@ import 'package:planmyweekend/feature/activities/domain/usecases/get_favourite_i
 import 'package:planmyweekend/feature/activities/domain/usecases/sync_offline_activities.dart';
 import 'package:planmyweekend/feature/activities/domain/usecases/toggle_favourite.dart';
 import 'package:planmyweekend/feature/activities/domain/usecases/update_custom_activity.dart';
+import 'package:planmyweekend/feature/activities/presentation/bloc/activity_bloc.dart';
 import 'package:planmyweekend/feature/auth/data/datasources/auth_local_data_source.dart';
 import 'package:planmyweekend/feature/auth/data/repositories/auth_repository_impl.dart';
 import 'package:planmyweekend/feature/auth/domain/repositories/auth_repository.dart';
@@ -57,6 +58,17 @@ Future<void> init() async {
   );
 
   // ---- Activities ----
+  sl.registerFactory(
+    () => ActivityBloc(
+      getActivities: sl(),
+      getFavouriteIds: sl(),
+      filterRecommendations: sl(),
+      createCustomActivity: sl(),
+      updateCustomActivity: sl(),
+      deleteCustomActivity: sl(),
+      toggleFavourite: sl(),
+    ),
+  );
   sl.registerLazySingleton(() => GetActivities(sl()));
   sl.registerLazySingleton(() => FilterRecommendations());
   sl.registerLazySingleton(() => CreateCustomActivity(sl()));
