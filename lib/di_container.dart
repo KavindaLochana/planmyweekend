@@ -28,17 +28,17 @@ import 'package:planmyweekend/feature/auth/presentation/bloc/auth_bloc.dart';
 final sl = GetIt.instance;
 
 Future<void> init() async {
-  // Hive boxes
+  // ---- Hive boxes
   await Hive.openBox<String>(AppConstants.authBox);
   await Hive.openBox<String>(AppConstants.activitiesBox);
   await Hive.openBox<String>(AppConstants.plansBox);
   await Hive.openBox<String>(AppConstants.favouritesBox);
 
-  // core
-  sl.registerLazySingleton(() => Connectivity());
-  sl.registerLazySingleton(() => NetworkInfoImpl(sl()));
+  // ---- Core ----
+  sl.registerLazySingleton<Connectivity>(() => Connectivity());
+  sl.registerLazySingleton<NetworkInfo>(() => NetworkInfoImpl(sl()));
 
-  // Auth
+  // ---- Auth ----
   sl.registerFactory(
     () => AuthBloc(
       loginUser: sl(),
@@ -47,7 +47,6 @@ Future<void> init() async {
       getCurrentUser: sl(),
     ),
   );
-
   sl.registerLazySingleton(() => LoginUser(sl()));
   sl.registerLazySingleton(() => RegisterUser(sl()));
   sl.registerLazySingleton(() => LogoutUser(sl()));
@@ -57,7 +56,7 @@ Future<void> init() async {
     () => AuthLocalDataSourceImpl(Hive.box<String>(AppConstants.authBox)),
   );
 
-  // activities
+  // ---- Activities ----
   sl.registerLazySingleton(() => GetActivities(sl()));
   sl.registerLazySingleton(() => FilterRecommendations());
   sl.registerLazySingleton(() => CreateCustomActivity(sl()));
@@ -79,3 +78,56 @@ Future<void> init() async {
     ),
   );
 }
+
+// Future<void> init() async {
+//   // Hive boxes
+//   await Hive.openBox<String>(AppConstants.authBox);
+//   await Hive.openBox<String>(AppConstants.activitiesBox);
+//   await Hive.openBox<String>(AppConstants.plansBox);
+//   await Hive.openBox<String>(AppConstants.favouritesBox);
+
+//   // core
+//   sl.registerLazySingleton(() => Connectivity());
+//   sl.registerLazySingleton(() => NetworkInfoImpl(sl()));
+
+//   // Auth
+//   sl.registerFactory(
+//     () => AuthBloc(
+//       loginUser: sl(),
+//       registerUser: sl(),
+//       logoutUser: sl(),
+//       getCurrentUser: sl(),
+//     ),
+//   );
+
+//   sl.registerLazySingleton(() => LoginUser(sl()));
+//   sl.registerLazySingleton(() => RegisterUser(sl()));
+//   sl.registerLazySingleton(() => LogoutUser(sl()));
+//   sl.registerLazySingleton(() => GetCurrentUser(sl()));
+//   sl.registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(sl()));
+//   sl.registerLazySingleton<AuthLocalDataSource>(
+//     () => AuthLocalDataSourceImpl(Hive.box<String>(AppConstants.authBox)),
+//   );
+
+//   // activities
+//   sl.registerLazySingleton(() => GetActivities(sl()));
+//   sl.registerLazySingleton(() => FilterRecommendations());
+//   sl.registerLazySingleton(() => CreateCustomActivity(sl()));
+//   sl.registerLazySingleton(() => UpdateCustomActivity(sl()));
+//   sl.registerLazySingleton(() => DeleteCustomActivity(sl()));
+//   sl.registerLazySingleton(() => ToggleFavourite(sl()));
+//   sl.registerLazySingleton(() => GetFavouriteIds(sl()));
+//   sl.registerLazySingleton(() => SyncOfflineActivities(sl()));
+//   sl.registerLazySingleton<ActivityRepository>(
+//     () => ActivityRepositoryImpl(remote: sl(), local: sl(), network: sl()),
+//   );
+//   sl.registerLazySingleton<ActivityRemoteDataSource>(
+//     () => ActivityRemoteDataSourceImpl(FirebaseFirestore.instance),
+//   );
+//   sl.registerLazySingleton<ActivityLocalDataSource>(
+//     () => ActivityLocalDataSourceImpl(
+//       activitiesBox: Hive.box<String>(AppConstants.activitiesBox),
+//       favouritesBox: Hive.box<String>(AppConstants.favouritesBox),
+//     ),
+//   );
+// }
