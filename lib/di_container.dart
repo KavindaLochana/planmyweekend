@@ -1,8 +1,21 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import 'package:planmyweekend/core/constants/app_constants.dart';
 import 'package:planmyweekend/core/network/network_info.dart';
+import 'package:planmyweekend/feature/activities/data/datasources/activity_local_data_source.dart';
+import 'package:planmyweekend/feature/activities/data/datasources/activity_remote_data_source.dart';
+import 'package:planmyweekend/feature/activities/data/repositories/activity_repository_impl.dart';
+import 'package:planmyweekend/feature/activities/domain/repositories/activity_repository.dart';
+import 'package:planmyweekend/feature/activities/domain/usecases/create_custom_activity.dart';
+import 'package:planmyweekend/feature/activities/domain/usecases/delete_custom_activity.dart';
+import 'package:planmyweekend/feature/activities/domain/usecases/filter_recommendations.dart';
+import 'package:planmyweekend/feature/activities/domain/usecases/get_activities.dart';
+import 'package:planmyweekend/feature/activities/domain/usecases/get_favourite_ids.dart';
+import 'package:planmyweekend/feature/activities/domain/usecases/sync_offline_activities.dart';
+import 'package:planmyweekend/feature/activities/domain/usecases/toggle_favourite.dart';
+import 'package:planmyweekend/feature/activities/domain/usecases/update_custom_activity.dart';
 import 'package:planmyweekend/feature/auth/data/datasources/auth_local_data_source.dart';
 import 'package:planmyweekend/feature/auth/data/repositories/auth_repository_impl.dart';
 import 'package:planmyweekend/feature/auth/domain/repositories/auth_repository.dart';
@@ -42,5 +55,27 @@ Future<void> init() async {
   sl.registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(sl()));
   sl.registerLazySingleton<AuthLocalDataSource>(
     () => AuthLocalDataSourceImpl(Hive.box<String>(AppConstants.authBox)),
+  );
+
+  // activities
+  sl.registerLazySingleton(() => GetActivities(sl()));
+  sl.registerLazySingleton(() => FilterRecommendations());
+  sl.registerLazySingleton(() => CreateCustomActivity(sl()));
+  sl.registerLazySingleton(() => UpdateCustomActivity(sl()));
+  sl.registerLazySingleton(() => DeleteCustomActivity(sl()));
+  sl.registerLazySingleton(() => ToggleFavourite(sl()));
+  sl.registerLazySingleton(() => GetFavouriteIds(sl()));
+  sl.registerLazySingleton(() => SyncOfflineActivities(sl()));
+  sl.registerLazySingleton<ActivityRepository>(
+    () => ActivityRepositoryImpl(remote: sl(), local: sl(), network: sl()),
+  );
+  sl.registerLazySingleton<ActivityRemoteDataSource>(
+    () => ActivityRemoteDataSourceImpl(FirebaseFirestore.instance),
+  );
+  sl.registerLazySingleton<ActivityLocalDataSource>(
+    () => ActivityLocalDataSourceImpl(
+      activitiesBox: Hive.box<String>(AppConstants.activitiesBox),
+      favouritesBox: Hive.box<String>(AppConstants.favouritesBox),
+    ),
   );
 }
