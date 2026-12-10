@@ -25,6 +25,16 @@ import 'package:planmyweekend/feature/auth/domain/usecases/login_user.dart';
 import 'package:planmyweekend/feature/auth/domain/usecases/logout_user.dart';
 import 'package:planmyweekend/feature/auth/domain/usecases/register_user.dart';
 import 'package:planmyweekend/feature/auth/presentation/bloc/auth_bloc.dart';
+import 'package:planmyweekend/feature/planner/data/datasources/plan_local_data_source.dart';
+import 'package:planmyweekend/feature/planner/data/datasources/plan_remote_data_source.dart';
+import 'package:planmyweekend/feature/planner/data/repositories/plan_repository_impl.dart';
+import 'package:planmyweekend/feature/planner/domain/repositories/plan_repository.dart';
+import 'package:planmyweekend/feature/planner/domain/usecases/create_weekend_plan.dart';
+import 'package:planmyweekend/feature/planner/domain/usecases/delete_weekend_plan.dart';
+import 'package:planmyweekend/feature/planner/domain/usecases/get_user_plans.dart';
+import 'package:planmyweekend/feature/planner/domain/usecases/mark_activity_completed.dart';
+import 'package:planmyweekend/feature/planner/domain/usecases/sync_offline_plans.dart';
+import 'package:planmyweekend/feature/planner/domain/usecases/update_weekend_plan.dart';
 
 final sl = GetIt.instance;
 
@@ -88,6 +98,23 @@ Future<void> init() async {
       activitiesBox: Hive.box<String>(AppConstants.activitiesBox),
       favouritesBox: Hive.box<String>(AppConstants.favouritesBox),
     ),
+  );
+
+  // ---- Planner ----
+  sl.registerLazySingleton(() => GetUserPlans(sl()));
+  sl.registerLazySingleton(() => CreateWeekendPlan(sl()));
+  sl.registerLazySingleton(() => UpdateWeekendPlan(sl()));
+  sl.registerLazySingleton(() => DeleteWeekendPlan(sl()));
+  sl.registerLazySingleton(() => MarkActivityCompleted(sl()));
+  sl.registerLazySingleton(() => SyncOfflinePlans(sl()));
+  sl.registerLazySingleton<PlanRepository>(
+    () => PlanRepositoryImpl(remote: sl(), local: sl(), network: sl()),
+  );
+  sl.registerLazySingleton<PlanRemoteDataSource>(
+    () => PlanRemoteDataSourceImpl(FirebaseFirestore.instance),
+  );
+  sl.registerLazySingleton<PlanLocalDataSource>(
+    () => PlanLocalDataSourceImpl(Hive.box<String>(AppConstants.plansBox)),
   );
 }
 
