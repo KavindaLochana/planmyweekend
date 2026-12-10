@@ -35,6 +35,7 @@ import 'package:planmyweekend/feature/planner/domain/usecases/get_user_plans.dar
 import 'package:planmyweekend/feature/planner/domain/usecases/mark_activity_completed.dart';
 import 'package:planmyweekend/feature/planner/domain/usecases/sync_offline_plans.dart';
 import 'package:planmyweekend/feature/planner/domain/usecases/update_weekend_plan.dart';
+import 'package:planmyweekend/feature/planner/presentation/bloc/planner_bloc.dart';
 
 final sl = GetIt.instance;
 
@@ -101,6 +102,16 @@ Future<void> init() async {
   );
 
   // ---- Planner ----
+  sl.registerFactory(
+    () => PlannerBloc(
+      getUserPlans: sl(),
+      createWeekendPlan: sl(),
+      updateWeekendPlan: sl(),
+      deleteWeekendPlan: sl(),
+      markActivityCompleted: sl(),
+      syncOfflinePlans: sl(),
+    ),
+  );
   sl.registerLazySingleton(() => GetUserPlans(sl()));
   sl.registerLazySingleton(() => CreateWeekendPlan(sl()));
   sl.registerLazySingleton(() => UpdateWeekendPlan(sl()));

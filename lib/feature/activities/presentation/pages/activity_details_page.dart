@@ -6,6 +6,7 @@ import 'package:planmyweekend/core/utils/duration_formatter.dart';
 import 'package:planmyweekend/feature/activities/domain/entities/activity_entity.dart';
 import 'package:planmyweekend/feature/activities/presentation/bloc/activity_bloc.dart';
 import 'package:planmyweekend/feature/activities/presentation/widgets/activity_card.dart';
+import 'package:planmyweekend/feature/planner/presentation/widgets/add_activity_to_plan_sheet.dart';
 
 class ActivityDetailsPage extends StatelessWidget {
   final ActivityEntity activity;
@@ -154,15 +155,8 @@ class ActivityDetailsPage extends StatelessWidget {
                         backgroundColor: AppColors.primaryDark,
                         minimumSize: const Size(0, 48),
                       ),
-                      onPressed: () => ScaffoldMessenger.of(context)
-                        ..hideCurrentSnackBar()
-                        ..showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Scheduling will work once the planner is built.',
-                            ),
-                          ),
-                        ),
+                      onPressed: () =>
+                          AddActivityToPlanSheet.show(context, activity),
                       child: const Text('Schedule into Weekend Plan'),
                     ),
                   ),

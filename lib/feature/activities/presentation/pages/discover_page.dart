@@ -8,6 +8,7 @@ import 'package:planmyweekend/feature/activities/presentation/widgets/activity_c
 import 'package:planmyweekend/feature/activities/presentation/widgets/category_chip_bar.dart';
 import 'package:planmyweekend/feature/activities/presentation/widgets/smart_filter_bottom_sheet.dart';
 import 'package:planmyweekend/feature/auth/presentation/bloc/auth_bloc.dart';
+import 'package:planmyweekend/feature/planner/presentation/widgets/add_activity_to_plan_sheet.dart';
 
 class DiscoverPage extends StatefulWidget {
   const DiscoverPage({super.key});
@@ -23,16 +24,6 @@ class _DiscoverPageState extends State<DiscoverPage> {
   void dispose() {
     _search.dispose();
     super.dispose();
-  }
-
-  void _addToPlanStub(BuildContext context) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(
-          content: Text('Add to Plan will work once the planner is built.'),
-        ),
-      );
   }
 
   @override
@@ -236,7 +227,8 @@ class _DiscoverPageState extends State<DiscoverPage> {
                             ),
                             onFavouriteTap: () =>
                                 bloc.add(ToggleFavouriteActivityEvent(a.id)),
-                            onAddToPlan: () => _addToPlanStub(context),
+                            onAddToPlan: () =>
+                                AddActivityToPlanSheet.show(context, a),
                           );
                         },
                       ),

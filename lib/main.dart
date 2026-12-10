@@ -7,6 +7,7 @@ import 'package:planmyweekend/core/constants/app_theme.dart';
 import 'package:planmyweekend/feature/activities/presentation/bloc/activity_bloc.dart';
 import 'package:planmyweekend/feature/auth/presentation/bloc/auth_bloc.dart';
 import 'package:planmyweekend/feature/auth/presentation/pages/login_page.dart';
+import 'package:planmyweekend/feature/planner/presentation/bloc/planner_bloc.dart';
 import 'di_container.dart' as di;
 
 void main() async {
@@ -29,6 +30,7 @@ void main() async {
           create: (_) => di.sl<AuthBloc>()..add(const AppStartedEvent()),
         ),
         BlocProvider(create: (_) => di.sl<ActivityBloc>()),
+        BlocProvider(create: (_) => di.sl<PlannerBloc>()),
       ],
       child: const PlanMyWeekendApp(),
     ),
@@ -51,8 +53,10 @@ class PlanMyWeekendApp extends StatelessWidget {
           final activities = context.read<ActivityBloc>();
           if (state is Authenticated) {
             activities.add(LoadActivitiesEvent(state.user.uid));
+            context.read<PlannerBloc>().add(LoadPlansEvent(state.user.uid));
           } else if (state is Unauthenticated) {
             activities.add(const ClearActivitiesEvent());
+            context.read<PlannerBloc>().add(const ClearPlansEvent());
           }
         },
         child: BlocBuilder<AuthBloc, AuthState>(

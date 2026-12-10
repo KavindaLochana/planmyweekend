@@ -4,6 +4,7 @@ import 'package:planmyweekend/core/widgets/offline_sync_banner.dart';
 import 'package:planmyweekend/feature/activities/presentation/bloc/activity_bloc.dart';
 import 'package:planmyweekend/feature/activities/presentation/pages/activity_details_page.dart';
 import 'package:planmyweekend/feature/activities/presentation/widgets/activity_card.dart';
+import 'package:planmyweekend/feature/planner/presentation/widgets/add_activity_to_plan_sheet.dart';
 
 class FavouritesPage extends StatelessWidget {
   const FavouritesPage({super.key});
@@ -49,15 +50,8 @@ class FavouritesPage extends StatelessWidget {
                             onFavouriteTap: () => context
                                 .read<ActivityBloc>()
                                 .add(ToggleFavouriteActivityEvent(a.id)),
-                            onAddToPlan: () => ScaffoldMessenger.of(context)
-                              ..hideCurrentSnackBar()
-                              ..showSnackBar(
-                                const SnackBar(
-                                  content: Text(
-                                    'Add to Plan will work once the planner is built.',
-                                  ),
-                                ),
-                              ),
+                            onAddToPlan: () =>
+                                AddActivityToPlanSheet.show(context, a),
                           );
                         },
                       ),

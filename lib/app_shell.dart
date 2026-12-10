@@ -4,6 +4,8 @@ import 'package:planmyweekend/feature/activities/presentation/bloc/activity_bloc
 import 'package:planmyweekend/feature/activities/presentation/pages/discover_page.dart';
 import 'package:planmyweekend/feature/activities/presentation/pages/favourites_page.dart';
 import 'package:planmyweekend/feature/activities/presentation/pages/my_activities_page.dart';
+import 'package:planmyweekend/feature/planner/presentation/bloc/planner_bloc.dart';
+import 'package:planmyweekend/feature/planner/presentation/pages/my_plans_page.dart';
 
 import 'core/constants/app_colors.dart';
 import 'core/widgets/coming_soon_page.dart';
@@ -21,7 +23,7 @@ class _AppShellState extends State<AppShell> {
 
   static const _pages = <Widget>[
     DiscoverPage(),
-    ComingSoonPage(title: 'My Plans', icon: Icons.calendar_month),
+    MyPlansPage(),
     ComingSoonPage(title: 'Budget', icon: Icons.account_balance_wallet),
     FavouritesPage(),
     MyActivitiesPage(),
@@ -29,15 +31,15 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<ActivityBloc, ActivityState>(
+    return BlocListener<PlannerBloc, PlannerState>(
       listener: (context, state) {
-        final messenger = ScaffoldMessenger.of(context);
-        if (state is ActivityActionSuccess) {
-          messenger
+        final ctx = ScaffoldMessenger.of(context);
+        if (state is PlannerActionSuccess) {
+          ctx
             ..hideCurrentSnackBar()
             ..showSnackBar(SnackBar(content: Text(state.message)));
-        } else if (state is ActivityError) {
-          messenger
+        } else if (state is PlannerError) {
+          ctx
             ..hideCurrentSnackBar()
             ..showSnackBar(
               SnackBar(
@@ -47,38 +49,57 @@ class _AppShellState extends State<AppShell> {
             );
         }
       },
-      child: Scaffold(
-        body: IndexedStack(index: _index, children: _pages),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _index,
-          onDestinationSelected: (i) => setState(() => _index = i),
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.explore_outlined),
-              selectedIcon: Icon(Icons.explore),
-              label: 'Discover',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.calendar_month_outlined),
-              selectedIcon: Icon(Icons.calendar_month),
-              label: 'Plans',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.account_balance_wallet_outlined),
-              selectedIcon: Icon(Icons.account_balance_wallet),
-              label: 'Budget',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.favorite_border),
-              selectedIcon: Icon(Icons.favorite),
-              label: 'Saved',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.list_alt_outlined),
-              selectedIcon: Icon(Icons.list_alt),
-              label: 'Mine',
-            ),
-          ],
+      child: BlocListener<ActivityBloc, ActivityState>(
+        listener: (context, state) {
+          final messenger = ScaffoldMessenger.of(context);
+          if (state is ActivityActionSuccess) {
+            messenger
+              ..hideCurrentSnackBar()
+              ..showSnackBar(SnackBar(content: Text(state.message)));
+          } else if (state is ActivityError) {
+            messenger
+              ..hideCurrentSnackBar()
+              ..showSnackBar(
+                SnackBar(
+                  content: Text(state.message),
+                  backgroundColor: AppColors.error,
+                ),
+              );
+          }
+        },
+        child: Scaffold(
+          body: IndexedStack(index: _index, children: _pages),
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: _index,
+            onDestinationSelected: (i) => setState(() => _index = i),
+            destinations: const [
+              NavigationDestination(
+                icon: Icon(Icons.explore_outlined),
+                selectedIcon: Icon(Icons.explore),
+                label: 'Discover',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.calendar_month_outlined),
+                selectedIcon: Icon(Icons.calendar_month),
+                label: 'Plans',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.account_balance_wallet_outlined),
+                selectedIcon: Icon(Icons.account_balance_wallet),
+                label: 'Budget',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.favorite_border),
+                selectedIcon: Icon(Icons.favorite),
+                label: 'Saved',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.list_alt_outlined),
+                selectedIcon: Icon(Icons.list_alt),
+                label: 'Mine',
+              ),
+            ],
+          ),
         ),
       ),
     );
