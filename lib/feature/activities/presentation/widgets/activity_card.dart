@@ -153,7 +153,6 @@ class CategoryPill extends StatelessWidget {
   }
 }
 
-/// Network image with a teal gradient fallback (loading / offline / error).
 class ActivityImage extends StatelessWidget {
   final String url;
   final double height;

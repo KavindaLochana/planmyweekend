@@ -9,7 +9,9 @@ class AppColors {
   static const accentDark = Color(0xFFC2410C); // orange text/prices
   static const background = Color(0xFFF8FAFC);
   static const surface = Color(0xFFFFFFFF);
-  static const success = Color(0xFF16A34A);
+  static const success = Color(
+    0xFF16A34A,
+  ); // change the green: its ugly right now
   static const warning = Color(0xFFD97706);
   static const error = Color(0xFFDC2626);
 }
