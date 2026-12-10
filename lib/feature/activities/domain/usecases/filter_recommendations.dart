@@ -29,35 +29,33 @@ class FilterParams extends Equatable {
   ];
 }
 
-/// pure in memeory offline search + smart recommend filtering
+/// Pure in-memory search + Smart Recommend filtering (works offline).
 class FilterRecommendations
     implements UseCase<List<ActivityEntity>, FilterParams> {
   @override
-  Future<Either<Failure, List<ActivityEntity>>> call(
-    FilterParams params,
-  ) async {
-    final query = params.query?.trim().toLowerCase() ?? '';
-    final result = params.activities.where((a) {
-      if (params.category != null &&
-          params.category != 'All' &&
-          a.category != params.category) {
+  Future<Either<Failure, List<ActivityEntity>>> call(FilterParams param) async {
+    final q = param.query?.trim().toLowerCase() ?? '';
+    final result = param.activities.where((a) {
+      if (param.category != null &&
+          param.category != 'All' &&
+          a.category != param.category) {
         return false;
       }
-      if (params.maxBudgetLkr != null &&
-          a.estimatedCostLkr > params.maxBudgetLkr!) {
+      if (param.maxBudgetLkr != null &&
+          a.estimatedCostLkr > param.maxBudgetLkr!) {
         return false;
       }
-      if (params.maxDurationMinutes != null &&
-          a.durationMinutes > params.maxDurationMinutes!) {
+      if (param.maxDurationMinutes != null &&
+          a.durationMinutes > param.maxDurationMinutes!) {
         return false;
       }
-      if (query.isNotEmpty &&
-          !(a.title.toLowerCase().contains(query) ||
-              a.description.toLowerCase().contains(query) ||
-              a.locationName.toLowerCase().contains(query))) {
+      if (q.isNotEmpty &&
+          !(a.title.toLowerCase().contains(q) ||
+              a.description.toLowerCase().contains(q) ||
+              a.locationName.toLowerCase().contains(q))) {
         return false;
       }
-      return false;
+      return true;
     }).toList();
     return Right(result);
   }
