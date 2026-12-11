@@ -99,6 +99,14 @@ class _BudgetOverviewPageState extends State<BudgetOverviewPage> {
               _planDropdown(plans, selectedId),
               const SizedBox(height: 16),
               Card(
+                color: AppColors.primaryDark.withValues(alpha: 0.08),
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  side: BorderSide(
+                    color: AppColors.primaryDark.withValues(alpha: 0.2),
+                  ),
+                ),
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(
@@ -109,9 +117,12 @@ class _BudgetOverviewPageState extends State<BudgetOverviewPage> {
                         actual: summary.actualTotalLkr,
                       ),
                       const SizedBox(height: 12),
-                      const Text(
+                      Text(
                         'Outer ring: estimated  ·  Inner ring: actual spent',
-                        style: TextStyle(fontSize: 12),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColors.primaryDark.withValues(alpha: 0.8),
+                        ),
                       ),
                     ],
                   ),
@@ -121,7 +132,11 @@ class _BudgetOverviewPageState extends State<BudgetOverviewPage> {
               Row(
                 children: [
                   Expanded(
-                    child: _Stat('Budget', summary.totalBudgetLkr, null),
+                    child: _Stat(
+                      'Budget',
+                      summary.totalBudgetLkr,
+                      AppColors.primaryDark,
+                    ),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -209,12 +224,24 @@ class _Stat extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
+      color: Colors.white,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: AppColors.primaryDark.withValues(alpha: 0.14)),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(10),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: const TextStyle(fontSize: 11)),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 11,
+                color: AppColors.primaryDark.withValues(alpha: 0.7),
+              ),
+            ),
             const SizedBox(height: 4),
             FittedBox(
               fit: BoxFit.scaleDown,
@@ -239,6 +266,12 @@ class _ItemBreakdown extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = plan.budgetSummary;
     return Card(
+      color: AppColors.primaryDark.withValues(alpha: 0.2),
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: AppColors.primaryDark.withValues(alpha: 0.14)),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(
@@ -275,6 +308,12 @@ class _PlanBreakdown extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
+      color: Colors.white,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: AppColors.primaryDark.withValues(alpha: 0.14)),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(

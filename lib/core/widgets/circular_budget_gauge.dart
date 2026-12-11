@@ -54,7 +54,10 @@ class CircularBudgetGauge extends StatelessWidget {
                 children: [
                   Text(
                     over ? 'Over budget' : 'Remaining',
-                    style: const TextStyle(fontSize: 12),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppColors.primaryDark.withValues(alpha: 0.75),
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Text(
@@ -62,7 +65,7 @@ class CircularBudgetGauge extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w700,
-                      color: over ? AppColors.error : null,
+                      color: over ? AppColors.error : AppColors.primaryDark,
                     ),
                   ),
                 ],
@@ -93,7 +96,7 @@ class _GaugePainter extends CustomPainter {
   static Color _colorFor(double ratio) {
     if (ratio > 1) return AppColors.error;
     if (ratio >= 0.75) return AppColors.warning;
-    return AppColors.success;
+    return AppColors.primaryDark;
   }
 
   @override
@@ -105,7 +108,7 @@ class _GaugePainter extends CustomPainter {
     final track = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = _stroke
-      ..color = const Color(0xFFE2E8F0);
+      ..color = AppColors.primaryDark.withValues(alpha: 0.12);
 
     void ring(double radius, double value) {
       canvas.drawCircle(center, radius, track);
