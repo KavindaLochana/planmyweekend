@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:planmyweekend/core/network/network_info.dart';
 import 'package:planmyweekend/di_container.dart';
 
-/// Calls [onReconnected] whenever the device goes from offline to online.
 class ConnectivitySyncListener extends StatefulWidget {
   final Widget child;
   final void Function(BuildContext context) onReconnected;

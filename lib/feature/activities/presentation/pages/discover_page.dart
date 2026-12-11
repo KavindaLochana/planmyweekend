@@ -9,6 +9,7 @@ import 'package:planmyweekend/feature/activities/presentation/widgets/category_c
 import 'package:planmyweekend/feature/activities/presentation/widgets/smart_filter_bottom_sheet.dart';
 import 'package:planmyweekend/feature/auth/presentation/bloc/auth_bloc.dart';
 import 'package:planmyweekend/feature/planner/presentation/widgets/add_activity_to_plan_sheet.dart';
+import 'package:planmyweekend/feature/planner/presentation/widgets/weekend_budget_snapshot.dart';
 
 class DiscoverPage extends StatefulWidget {
   const DiscoverPage({super.key});
@@ -110,18 +111,19 @@ class _DiscoverPageState extends State<DiscoverPage> {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryDark,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: const Text(
-                    'This weekend: plan activities in the Plans tab to see your budget here.',
-                    style: TextStyle(color: Colors.white, fontSize: 13),
-                  ),
-                ),
+                child: WeekendBudgetSnapshot(),
+                // Container(
+                //   width: double.infinity,
+                //   padding: const EdgeInsets.all(14),
+                //   decoration: BoxDecoration(
+                //     color: AppColors.primaryDark,
+                //     borderRadius: BorderRadius.circular(16),
+                //   ),
+                //   child: const Text(
+                //     'This weekend: plan activities in the Plans tab to see your budget here.',
+                //     style: TextStyle(color: Colors.white, fontSize: 13),
+                //   ),
+                // ),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
