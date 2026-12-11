@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// top strip shown while offline and/or when changes await syncing.
 class OfflineSyncBanner extends StatelessWidget {
   final bool isOffline;
   final int pendingCount;
