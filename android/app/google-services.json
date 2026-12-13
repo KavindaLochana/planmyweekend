@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "330904324192",
+    "project_id": "plan-my-weekend-e321625",
+    "storage_bucket": "plan-my-weekend-e321625.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:330904324192:android:fa2bf1bdeea7f7f7169b05",
+        "android_client_info": {
+          "package_name": "com.mediumdeveloper.planmyweekend"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDXB3kY1BpIRgtNxcktIQwtnAjuAvhBdJM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
